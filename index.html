@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的视频风格参考图鉴 · Kahoochen GitHub 风格库</title>
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --surface: #FFFFFF;
+      --surface-warm: #F5EFE6;
+      --surface-muted: #F2ECE3;
+      --border: #E8E0D4;
+      --border-strong: #D7CBB9;
+      --ink: #231F1D;
+      --ink-2: #59514A;
+      --ink-3: #8A8076;
+      --accent: #7A4F2B;
+      --accent-hover: #5E3B1E;
+      --accent-soft: #F3E8DC;
+      --sage-bg: #E8F3EC;
+      --sage-ink: #296242;
+      --amber-bg: #F6ECD9;
+      --amber-ink: #8C5E22;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(35, 31, 29, 0.04);
+      --shadow-md: 0 8px 24px rgba(54, 41, 28, 0.08);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      --serif: "Songti SC", "Noto Serif SC", Georgia, serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.55;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 24px 110px;
+    }
+
+    /* Header */
+    .hero {
+      margin-bottom: 20px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero-badge {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #E5D2BC;
+    }
+    .hero-sub {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-2);
+      max-width: 820px;
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .tabs-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      padding: 10px 14px 11px;
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-2);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active {
+      color: var(--ink);
+      font-weight: 700;
+      border-bottom-color: var(--accent);
+    }
+    .tab-count {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--ink-3);
+    }
+    .tab-btn.active .tab-count {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Stats Pills */
+    .stats-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-pill {
+      font-size: 12px;
+      color: var(--ink-2);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .stat-pill strong { color: var(--ink); font-weight: 600; }
+
+    /* Sticky Toolbar */
+    .toolbar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 247, 242, 0.94);
+      backdrop-filter: blur(10px);
+      padding: 10px 0 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid transparent;
+    }
+    .toolbar-wrap.stuck {
+      border-bottom-color: var(--border);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .search-box {
+      flex: 1 1 280px;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      height: 38px;
+      padding: 0 34px 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13.5px;
+      font-family: var(--sans);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(122, 79, 43, 0.12);
+    }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--ink-3);
+      cursor: pointer;
+      font-size: 15px;
+      display: none;
+      padding: 2px 5px;
+    }
+    .search-clear.show { display: block; }
+
+    .select-ctrl {
+      height: 38px;
+      padding: 0 28px 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-family: var(--sans);
+      cursor: pointer;
+      outline: none;
+    }
+    .select-ctrl:focus { border-color: var(--accent); }
+
+    .check-pill {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 13px;
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-pill input { accent-color: var(--accent); cursor: pointer; }
+    .check-pill.checked {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      height: 38px;
+      padding: 0 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #FFF;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--sans);
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: translateY(1px); }
+
+    /* Repo Banner */
+    .repo-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+    .repo-banner.show { display: flex; }
+    .repo-banner-info h3 {
+      margin: 0 0 3px;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .repo-banner-info p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    .repo-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-outline {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-outline:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* Sections */
+    .section-block {
+      margin-bottom: 30px;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 6px 0 14px;
+      padding-left: 11px;
+      border-left: 3.5px solid var(--accent);
+    }
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .section-count {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    /* Card Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 1060px) {
+      .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .card-grid { grid-template-columns: 1fr; }
+      .container { padding: 18px 14px 110px; }
+    }
+
+    /* Style Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+    .card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(122, 79, 43, 0.22);
+    }
+
+    /* Preview Box */
+    .card-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #1B1917;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+    .card:hover .card-media img {
+      transform: scale(1.03);
+    }
+    .media-badge-tl {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(24, 21, 19, 0.72);
+      backdrop-filter: blur(6px);
+      color: #F7F3EC;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.01em;
+    }
+    .media-badge-tr {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(41, 98, 66, 0.88);
+      color: #FFF;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 6px;
+    }
+    .media-badge-bl {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      background: rgba(24, 21, 19, 0.65);
+      color: #EFEAE2;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    /* Editorial Specimen Fallback (for styles without individual stills) */
+    .specimen {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #F6F1E7 0%, #ECE4D7 100%);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .specimen-swatches {
+      display: flex;
+      gap: 6px;
+      margin-top: 24px;
+    }
+    .swatch {
+      height: 22px;
+      flex: 1;
+      border-radius: 5px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    .specimen-title {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .specimen-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Card Body */
+    .card-body {
+      padding: 14px 16px 15px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 9px;
+    }
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .card-slug {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-3);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+    .status-pill {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .status-pill.animated { background: var(--sage-bg); color: var(--sage-ink); }
+    .status-pill.image { background: var(--amber-bg); color: var(--amber-ink); }
+    .status-pill.prompt { background: var(--surface-muted); color: var(--ink-3); }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-muted);
+      color: var(--ink-2);
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-2);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-fit {
+      font-size: 12px;
+      color: var(--ink-3);
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-fit strong { color: var(--ink-2); font-weight: 600; }
+
+    /* Prompt Snippet Box */
+    .prompt-box {
+      background: var(--surface-warm);
+      border: 1px solid #EAE0D2;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--ink-2);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-top: auto;
+    }
+
+    /* Card Actions */
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+    .btn-card-primary {
+      border: none;
+      background: var(--accent);
+      color: #FFF;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: var(--sans);
+      transition: background 0.15s;
+    }
+    .btn-card-primary:hover { background: var(--accent-hover); }
+    .btn-card-secondary {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: var(--sans);
+      transition: all 0.15s;
+    }
+    .btn-card-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .btn-card-mix {
+      margin-left: auto;
+      border: 1px dashed var(--border-strong);
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: var(--sans);
+    }
+    .btn-card-mix.active {
+      border-style: solid;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Expandable Prompt Drawer */
+    .drawer-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 9px;
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+    .drawer-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 12px;
+      font-family: var(--sans);
+      cursor: pointer;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .drawer-btn:hover { color: var(--accent); }
+    .drawer-content {
+      display: none;
+      margin-top: 8px;
+      background: #FBF9F5;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      max-height: 260px;
+      overflow: auto;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--ink-2);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .drawer-content.open { display: block; }
+
+    /* Load More */
+    .load-more-wrap {
+      text-align: center;
+      margin-top: 24px;
+    }
+    .btn-load-more {
+      padding: 10px 26px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--sans);
+    }
+    .btn-load-more:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 64px 20px;
+      color: var(--ink-3);
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+    }
+
+    /* Mix & Match Floating Tray */
+    .mix-tray {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(130%);
+      width: min(920px, calc(100vw - 28px));
+      background: #231F1D;
+      color: #FAF7F2;
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: 0 14px 40px rgba(20, 15, 10, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      z-index: 40;
+      transition: transform 0.22s ease;
+    }
+    .mix-tray.show {
+      transform: translateX(-50%) translateY(0);
+    }
+    .mix-chips {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex: 1;
+    }
+    .mix-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #E8C9A5;
+      margin-right: 4px;
+    }
+    .mix-chip {
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFF;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mix-chip button {
+      border: none;
+      background: transparent;
+      color: #D7CBB9;
+      cursor: pointer;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1;
+    }
+    .mix-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-mix-copy {
+      border: none;
+      background: #C98A4B;
+      color: #1A1410;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-mix-copy:hover { background: #DDA062; }
+    .btn-mix-clear {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: transparent;
+      color: #E8E0D4;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 15, 13, 0.86);
+      backdrop-filter: blur(6px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: 1080px;
+      width: 100%;
+      background: var(--surface);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      max-height: 92vh;
+    }
+    .lightbox-media {
+      background: #141210;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-height: 68vh;
+      overflow: auto;
+    }
+    .lightbox-media img {
+      max-width: 100%;
+      max-height: 68vh;
+      object-fit: contain;
+      display: block;
+    }
+    .lightbox-bar {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .lightbox-bar h4 { margin: 0 0 2px; font-size: 16px; }
+    .lightbox-bar p { margin: 0; font-size: 12.5px; color: var(--ink-2); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #231F1D;
+      color: #FAF7F2;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      z-index: 80;
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <h1>
+          我的视频风格参考图鉴
+          <span class="hero-badge" id="ownerBadge">@Kahoochen · GitHub</span>
+        </h1>
+        <a class="btn-outline" href="https://github.com/Kahoochen" target="_blank" rel="noopener">
+          打开 GitHub 主页 ↗
+        </a>
+      </div>
+      <p class="hero-sub">
+        把你 GitHub 上的 5 个视频动效风格库与 LetzAI 影像艺术史图鉴（Atlas of Visual Effects）汇总为一页可搜索、可预览、可一键复制提示词、可自由排列组合的视觉素材参考图鉴。
+      </p>
+    </header>
+
+    <nav class="tabs-bar" id="tabsBar" aria-label="风格库切换"></nav>
+
+    <div class="stats-row" id="statsRow"></div>
+
+    <div class="toolbar-wrap" id="toolbarWrap">
+      <div class="toolbar">
+        <div class="search-box">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="搜索风格名（中文/英文）、编号、标签、适用场景或提示词..."
+            autocomplete="off"
+          />
+          <button class="search-clear" id="searchClear" title="清空搜索">×</button>
+        </div>
+
+        <select class="select-ctrl" id="categorySelect" aria-label="按分类筛选">
+          <option value="all">全部分类</option>
+        </select>
+
+        <label class="check-pill" id="previewOnlyLabel">
+          <input type="checkbox" id="previewOnlyCheck" />
+          只看有视觉预览
+        </label>
+
+        <label class="check-pill" id="animatedOnlyLabel">
+          <input type="checkbox" id="animatedOnlyCheck" />
+          只看动图
+        </label>
+
+        <button class="btn-primary" id="resetBtn">重置筛选</button>
+      </div>
+    </div>
+
+    <section class="repo-banner" id="repoBanner"></section>
+
+    <main id="atlasContent"></main>
+
+    <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
+      <button class="btn-load-more" id="loadMoreBtn">加载更多风格</button>
+    </div>
+  </div>
+
+  <!-- 风格库排列组合悬浮条 -->
+  <div class="mix-tray" id="mixTray" role="region" aria-label="风格排列组合">
+    <div class="mix-chips" id="mixChips"></div>
+    <div class="mix-actions">
+      <button class="btn-mix-clear" id="mixClearBtn">清空</button>
+      <button class="btn-mix-copy" id="mixCopyBtn">复制组合提示词</button>
+    </div>
+  </div>
+
+  <!-- 大图 Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-inner">
+      <div class="lightbox-media">
+        <img id="lightboxImg" src="" alt="" />
+      </div>
+      <div class="lightbox-bar">
+        <div>
+          <h4 id="lightboxTitle"></h4>
+          <p id="lightboxSub"></p>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-card-primary" id="lightboxCopyBtn">复制完整提示词</button>
+          <button class="btn-outline" id="lightboxCloseBtn">关闭 (ESC)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script>
+    (function () {
+      const SUMMARY = window.ATLAS_SUMMARY || { owner: "Kahoochen", total: 0, withPreview: 0, animatedCount: 0, repoCount: 0 };
+      const REPOS = window.ATLAS_REPOS || [];
+      const STYLES = window.ATLAS_STYLES || [];
+      const STYLE_MAP = new Map(STYLES.map((s) => [s.id, s]));
+      const REPO_MAP = new Map(REPOS.map((r) => [r.id, r]));
+
+      const state = {
+        repo: "all",
+        category: "all",
+        query: "",
+        previewOnly: false,
+        animatedOnly: false,
+        pageSize: 60,
+        visibleCount: 60,
+        selectedIds: [],
+        lightboxStyleId: null,
+      };
+
+      const el = {
+        tabsBar: document.getElementById("tabsBar"),
+        statsRow: document.getElementById("statsRow"),
+        searchInput: document.getElementById("searchInput"),
+        searchClear: document.getElementById("searchClear"),
+        categorySelect: document.getElementById("categorySelect"),
+        previewOnlyCheck: document.getElementById("previewOnlyCheck"),
+        previewOnlyLabel: document.getElementById("previewOnlyLabel"),
+        animatedOnlyCheck: document.getElementById("animatedOnlyCheck"),
+        animatedOnlyLabel: document.getElementById("animatedOnlyLabel"),
+        resetBtn: document.getElementById("resetBtn"),
+        repoBanner: document.getElementById("repoBanner"),
+        atlasContent: document.getElementById("atlasContent"),
+        loadMoreWrap: document.getElementById("loadMoreWrap"),
+        loadMoreBtn: document.getElementById("loadMoreBtn"),
+        mixTray: document.getElementById("mixTray"),
+        mixChips: document.getElementById("mixChips"),
+        mixClearBtn: document.getElementById("mixClearBtn"),
+        mixCopyBtn: document.getElementById("mixCopyBtn"),
+        lightbox: document.getElementById("lightbox"),
+        lightboxImg: document.getElementById("lightboxImg"),
+        lightboxTitle: document.getElementById("lightboxTitle"),
+        lightboxSub: document.getElementById("lightboxSub"),
+        lightboxCopyBtn: document.getElementById("lightboxCopyBtn"),
+        lightboxCloseBtn: document.getElementById("lightboxCloseBtn"),
+        toast: document.getElementById("toast"),
+        toolbarWrap: document.getElementById("toolbarWrap"),
+      };
+
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2000);
+      }
+
+      async function copyText(text, okMsg) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          showToast(okMsg || "已复制到剪贴板");
+        } catch (e) {
+          showToast("复制失败，请手动展开复制");
+        }
+      }
+
+      function renderTabs() {
+        const items = [
+          { id: "all", name: "全部风格", count: STYLES.length },
+          ...REPOS.map((r) => ({ id: r.id, name: r.name, count: r.count })),
+        ];
+        el.tabsBar.innerHTML = items
+          .map(
+            (t) => `
+            <button class="tab-btn ${state.repo === t.id ? "active" : ""}" data-repo="${esc(t.id)}">
+              ${esc(t.name)}
+              <span class="tab-count">${t.count}</span>
+            </button>`
+          )
+          .join("");
+      }
+
+      function updateCategoryOptions() {
+        const pool = state.repo === "all" ? STYLES : STYLES.filter((s) => s.repo === state.repo);
+        const counts = new Map();
+        pool.forEach((s) => {
+          const key = state.repo === "all" ? `${s.repoName} · ${s.category}` : s.category;
+          counts.set(key, (counts.get(key) || 0) + 1);
+        });
+        const sorted = Array.from(counts.entries());
+        const opts = [`<option value="all">全部分类（${pool.length}）</option>`].concat(
+          sorted.map(([k, c]) => `<option value="${esc(k)}">${esc(k)} (${c})</option>`)
+        );
+        el.categorySelect.innerHTML = opts.join("");
+        if (!counts.has(state.category)) {
+          state.category = "all";
+        }
+        el.categorySelect.value = state.category;
+      }
+
+      function renderRepoBanner() {
+        if (state.repo === "all") {
+          el.repoBanner.classList.remove("show");
+          return;
+        }
+        const r = REPO_MAP.get(state.repo);
+        if (!r) return;
+        el.repoBanner.classList.add("show");
+        el.repoBanner.innerHTML = `
+          <div class="repo-banner-info">
+            <h3>${esc(r.name)} <span class="hero-badge">${esc(r.repo)}</span></h3>
+            <p>${esc(r.desc)}</p>
+          </div>
+          <div class="repo-banner-actions">
+            ${
+              r.banner
+                ? `<button class="btn-outline" data-banner-img="${esc(r.banner)}" data-banner-title="${esc(r.name + " · 总览图")}">🖼 ${esc(r.bannerLabel || "查看总览大图")}</button>`
+                : ""
+            }
+            <a class="btn-outline" href="${esc(r.url)}" target="_blank" rel="noopener">${r.id === "letz-atlas" ? "打开 LetzAI 原站 ↗" : r.id === "my-distilled" ? "参考作者主页 ↗" : "GitHub 仓库 ↗"}</a>
+          </div>
+        `;
+      }
+
+      function getFilteredStyles() {
+        const q = state.query.trim().toLowerCase();
+        return STYLES.filter((s) => {
+          if (state.repo !== "all" && s.repo !== state.repo) return false;
+          if (state.category !== "all") {
+            const key = state.repo === "all" ? `${s.repoName} · ${s.category}` : s.category;
+            if (key !== state.category) return false;
+          }
+          if (state.previewOnly && !s.preview) return false;
+          if (state.animatedOnly && s.previewType !== "animated") return false;
+          if (q) {
+            const hay = (
+              s.title + " " + s.subtitle + " " + s.slug + " " + s.category + " " +
+              s.repoName + " " + (s.tags || []).join(" ") + " " + s.description + " " +
+              s.fit + " " + s.quickPrompt
+            ).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function buildSpecimenHtml(s) {
+        const colors = (s.palette && s.palette.length ? s.palette : [s.accent || "#7A4F2B"]).slice(0, 4);
+        const swatches = colors
+          .map((c) => `<span class="swatch" style="background:${esc(c)}" title="${esc(c)}"></span>`)
+          .join("");
+        return `
+          <div class="specimen">
+            <span class="media-badge-tl">${esc(s.repoName)} · ${esc(s.category)}</span>
+            <div class="specimen-swatches">${swatches}</div>
+            <div>
+              <div class="specimen-title">${esc(s.title)}</div>
+              <div class="specimen-meta">
+                <span>${esc(s.slug)}</span>
+                <span>No.${esc(s.index)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCard(s) {
+        const isSel = state.selectedIds.includes(s.id);
+        const statusClass = s.previewType === "animated" ? "animated" : s.preview ? "image" : "prompt";
+        const statusLabel = s.previewType === "animated" ? "动态预览" : s.preview ? "参考静帧" : "配方提示词";
+
+        const mediaHtml = s.preview
+          ? `
+            <div class="card-media" data-lightbox-id="${esc(s.id)}" title="点击查看大图">
+              <img src="${esc(s.preview)}" alt="${esc(s.title)}" loading="lazy"
+                   onerror="this.parentElement.innerHTML = window.__atlasSpecimen('${esc(s.id)}')" />
+              <span class="media-badge-tl">${esc(s.repoName)} · ${esc(s.category)}</span>
+              ${s.previewType === "animated" ? `<span class="media-badge-tr">动图预览</span>` : ""}
+              <span class="media-badge-bl">No.${esc(s.index)}</span>
+            </div>`
+          : `
+            <div class="card-media" style="cursor:default;">
+              ${buildSpecimenHtml(s)}
+            </div>`;
+
+        const tagsHtml = (s.tags || [])
+          .slice(0, 4)
+          .map((t) => `<span class="tag">${esc(t)}</span>`)
+          .join("");
+
+        return `
+          <article class="card ${isSel ? "selected" : ""}" data-id="${esc(s.id)}">
+            ${mediaHtml}
+            <div class="card-body">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">${esc(s.title)}</h3>
+                  <div class="card-slug">${esc(s.slug)}${s.subtitle && s.subtitle !== s.slug ? " · " + esc(s.subtitle) : ""}</div>
+                </div>
+                <span class="status-pill ${statusClass}">${statusLabel}</span>
+              </div>
+              <div class="tags-row">${tagsHtml}</div>
+              <p class="card-desc">${esc(s.description || s.quickPrompt)}</p>
+              <p class="card-fit"><strong>适合：</strong>${esc(s.fit || s.category)}</p>
+              <div class="prompt-box" title="快速提示词摘要">${esc(s.quickPrompt)}</div>
+              <div class="card-actions">
+                <button class="btn-card-primary" data-copy-prompt="${esc(s.id)}">复制提示词</button>
+                <button class="btn-card-secondary" data-copy-name="${esc(s.id)}">复制风格名</button>
+                <button class="btn-card-mix ${isSel ? "active" : ""}" data-toggle-mix="${esc(s.id)}">
+                  ${isSel ? "✓ 已入组合" : "+ 加入组合"}
+                </button>
+              </div>
+              <div class="drawer-toggle">
+                <button class="drawer-btn" data-toggle-drawer="${esc(s.id)}">
+                  ▶ 展开完整提示词与参数
+                </button>
+                <a href="${esc(s.sourceUrl)}" target="_blank" rel="noopener">${s.repo === "letz-atlas" ? "LetzAI 原页面 ↗" : s.repo === "my-distilled" ? "参考来源 ↗" : "GitHub ↗"}</a>
+              </div>
+              <div class="drawer-content" id="drawer-${esc(s.id)}"></div>
+            </div>
+          </article>
+        `;
+      }
+
+      window.__atlasSpecimen = function (id) {
+        const s = STYLE_MAP.get(id);
+        return s ? buildSpecimenHtml(s) : "";
+      };
+
+      function renderStats(filtered) {
+        const withPrev = filtered.filter((s) => s.preview).length;
+        const anim = filtered.filter((s) => s.previewType === "animated").length;
+        el.statsRow.innerHTML = `
+          <span class="stat-pill">当前展示 <strong>${filtered.length}</strong> / ${SUMMARY.total} 个风格</span>
+          <span class="stat-pill"><strong>${SUMMARY.repoCount}</strong> 个风格库来源</span>
+          <span class="stat-pill">视觉预览 <strong>${withPrev}</strong> 张（含动图 <strong>${anim}</strong> 组）</span>
+          <span class="stat-pill">支持 <strong>单卡复制</strong> 与 <strong>多风格排列组合</strong></span>
+        `;
+      }
+
+      function renderGrid() {
+        const filtered = getFilteredStyles();
+        renderStats(filtered);
+
+        if (!filtered.length) {
+          el.atlasContent.innerHTML = `
+            <div class="empty-state">
+              <p style="font-size:16px; color:var(--ink); margin:0 0 6px;">没有找到匹配的风格</p>
+              <p style="font-size:13px; margin:0;">试试更换关键词，或点击右上角「重置筛选」。</p>
+            </div>`;
+          el.loadMoreWrap.style.display = "none";
+          return;
+        }
+
+        const slice = filtered.slice(0, state.visibleCount);
+        const groups = new Map();
+        slice.forEach((s) => {
+          const gKey = state.repo === "all" ? `${s.repoName} · ${s.category}` : s.category;
+          if (!groups.has(gKey)) groups.set(gKey, []);
+          groups.get(gKey).push(s);
+        });
+
+        let html = "";
+        groups.forEach((items, gName) => {
+          html += `
+            <section class="section-block">
+              <div class="section-header">
+                <h2 class="section-title">${esc(gName)}</h2>
+                <span class="section-count">${items.length} 项</span>
+              </div>
+              <div class="card-grid">
+                ${items.map(renderCard).join("")}
+              </div>
+            </section>
+          `;
+        });
+        el.atlasContent.innerHTML = html;
+
+        const remaining = filtered.length - slice.length;
+        if (remaining > 0) {
+          el.loadMoreWrap.style.display = "block";
+          el.loadMoreBtn.textContent = `加载更多风格（还剩 ${remaining} 项）`;
+        } else {
+          el.loadMoreWrap.style.display = "none";
+        }
+      }
+
+      function renderMixTray() {
+        if (!state.selectedIds.length) {
+          el.mixTray.classList.remove("show");
+          return;
+        }
+        el.mixTray.classList.add("show");
+        el.mixChips.innerHTML =
+          `<span class="mix-label">风格排列组合 (${state.selectedIds.length})：</span>` +
+          state.selectedIds
+            .map((id) => {
+              const s = STYLE_MAP.get(id);
+              if (!s) return "";
+              return `<span class="mix-chip">${esc(s.title)}<button data-remove-mix="${esc(id)}" title="移除">×</button></span>`;
+            })
+            .join("");
+      }
+
+      function openLightbox(imgSrc, title, sub, styleId) {
+        el.lightboxImg.src = imgSrc;
+        el.lightboxTitle.textContent = title;
+        el.lightboxSub.textContent = sub;
+        state.lightboxStyleId = styleId || null;
+        el.lightboxCopyBtn.style.display = styleId ? "inline-block" : "none";
+        el.lightbox.classList.add("open");
+      }
+
+      function closeLightbox() {
+        el.lightbox.classList.remove("open");
+        el.lightboxImg.src = "";
+        state.lightboxStyleId = null;
+      }
+
+      // Events
+      el.tabsBar.addEventListener("click", (e) => {
+        const btn = e.target.closest(".tab-btn");
+        if (!btn) return;
+        state.repo = btn.dataset.repo;
+        state.category = "all";
+        state.visibleCount = state.pageSize;
+        renderTabs();
+        updateCategoryOptions();
+        renderRepoBanner();
+        renderGrid();
+      });
+
+      el.searchInput.addEventListener("input", () => {
+        state.query = el.searchInput.value;
+        state.visibleCount = state.pageSize;
+        el.searchClear.classList.toggle("show", Boolean(state.query));
+        renderGrid();
+      });
+
+      el.searchClear.addEventListener("click", () => {
+        el.searchInput.value = "";
+        state.query = "";
+        el.searchClear.classList.remove("show");
+        state.visibleCount = state.pageSize;
+        renderGrid();
+      });
+
+      el.categorySelect.addEventListener("change", () => {
+        state.category = el.categorySelect.value;
+        state.visibleCount = state.pageSize;
+        renderGrid();
+      });
+
+      el.previewOnlyCheck.addEventListener("change", () => {
+        state.previewOnly = el.previewOnlyCheck.checked;
+        el.previewOnlyLabel.classList.toggle("checked", state.previewOnly);
+        state.visibleCount = state.pageSize;
+        renderGrid();
+      });
+
+      el.animatedOnlyCheck.addEventListener("change", () => {
+        state.animatedOnly = el.animatedOnlyCheck.checked;
+        el.animatedOnlyLabel.classList.toggle("checked", state.animatedOnly);
+        state.visibleCount = state.pageSize;
+        renderGrid();
+      });
+
+      el.resetBtn.addEventListener("click", () => {
+        state.repo = "all";
+        state.category = "all";
+        state.query = "";
+        state.previewOnly = false;
+        state.animatedOnly = false;
+        state.visibleCount = state.pageSize;
+        el.searchInput.value = "";
+        el.searchClear.classList.remove("show");
+        el.previewOnlyCheck.checked = false;
+        el.previewOnlyLabel.classList.remove("checked");
+        el.animatedOnlyCheck.checked = false;
+        el.animatedOnlyLabel.classList.remove("checked");
+        renderTabs();
+        updateCategoryOptions();
+        renderRepoBanner();
+        renderGrid();
+      });
+
+      el.loadMoreBtn.addEventListener("click", () => {
+        state.visibleCount += state.pageSize;
+        renderGrid();
+      });
+
+      el.repoBanner.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-banner-img]");
+        if (!btn) return;
+        openLightbox(btn.dataset.bannerImg, btn.dataset.bannerTitle, "点击图片外部或按 ESC 关闭", null);
+      });
+
+      el.atlasContent.addEventListener("click", (e) => {
+        const copyPromptBtn = e.target.closest("[data-copy-prompt]");
+        if (copyPromptBtn) {
+          const s = STYLE_MAP.get(copyPromptBtn.dataset.copyPrompt);
+          if (s) copyText(s.fullPrompt || s.quickPrompt, `已复制「${s.title}」完整提示词`);
+          return;
+        }
+        const copyNameBtn = e.target.closest("[data-copy-name]");
+        if (copyNameBtn) {
+          const s = STYLE_MAP.get(copyNameBtn.dataset.copyName);
+          if (s) copyText(`${s.title} (${s.repoName} / ${s.slug})`, `已复制风格名：${s.title}`);
+          return;
+        }
+        const mixBtn = e.target.closest("[data-toggle-mix]");
+        if (mixBtn) {
+          const id = mixBtn.dataset.toggleMix;
+          const idx = state.selectedIds.indexOf(id);
+          if (idx >= 0) {
+            state.selectedIds.splice(idx, 1);
+          } else {
+            state.selectedIds.push(id);
+          }
+          renderMixTray();
+          const card = mixBtn.closest(".card");
+          const active = state.selectedIds.includes(id);
+          if (card) card.classList.toggle("selected", active);
+          mixBtn.classList.toggle("active", active);
+          mixBtn.textContent = active ? "✓ 已入组合" : "+ 加入组合";
+          return;
+        }
+        const drawerBtn = e.target.closest("[data-toggle-drawer]");
+        if (drawerBtn) {
+          const id = drawerBtn.dataset.toggleDrawer;
+          const box = document.getElementById("drawer-" + id);
+          if (!box) return;
+          const open = box.classList.toggle("open");
+          drawerBtn.textContent = open ? "▼ 收起完整提示词" : "▶ 展开完整提示词与参数";
+          if (open && !box.textContent) {
+            const s = STYLE_MAP.get(id);
+            box.textContent = s ? (s.fullPrompt || s.quickPrompt) : "";
+          }
+          return;
+        }
+        const lbTarget = e.target.closest("[data-lightbox-id]");
+        if (lbTarget) {
+          const s = STYLE_MAP.get(lbTarget.dataset.lightboxId);
+          if (s && s.preview) {
+            openLightbox(s.preview, `${s.title} · ${s.slug}`, `${s.repoName} · ${s.category} · ${s.fit}`, s.id);
+          }
+        }
+      });
+
+      el.mixChips.addEventListener("click", (e) => {
+        const rm = e.target.closest("[data-remove-mix]");
+        if (!rm) return;
+        const id = rm.dataset.removeMix;
+        state.selectedIds = state.selectedIds.filter((x) => x !== id);
+        renderMixTray();
+        renderGrid();
+      });
+
+      el.mixClearBtn.addEventListener("click", () => {
+        state.selectedIds = [];
+        renderMixTray();
+        renderGrid();
+      });
+
+      el.mixCopyBtn.addEventListener("click", () => {
+        const picked = state.selectedIds.map((id) => STYLE_MAP.get(id)).filter(Boolean);
+        if (!picked.length) return;
+        const header = `请融合以下 ${picked.length} 套视频风格库配置进行视频包装设计：\n` +
+          picked.map((s, i) => `${i + 1}. 【${s.title}】(${s.repoName} / ${s.slug}) — ${s.category}`).join("\n");
+        const details = picked
+          .map((s, i) => `\n---\n### 风格 ${i + 1}：${s.title} (${s.slug})\n来源：${s.sourceUrl}\n\n${s.fullPrompt || s.quickPrompt}`)
+          .join("\n");
+        copyText(header + details, `已复制 ${picked.length} 套风格的组合提示词！`);
+      });
+
+      el.lightboxCloseBtn.addEventListener("click", closeLightbox);
+      el.lightbox.addEventListener("click", (e) => {
+        if (e.target === el.lightbox) closeLightbox();
+      });
+      el.lightboxCopyBtn.addEventListener("click", () => {
+        if (!state.lightboxStyleId) return;
+        const s = STYLE_MAP.get(state.lightboxStyleId);
+        if (s) copyText(s.fullPrompt || s.quickPrompt, `已复制「${s.title}」完整提示词`);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeLightbox();
+      });
+
+      window.addEventListener("scroll", () => {
+        el.toolbarWrap.classList.toggle("stuck", window.scrollY > 140);
+      });
+
+      // Init
+      renderTabs();
+      updateCategoryOptions();
+      renderRepoBanner();
+      renderGrid();
+    })();
+  </script>
+</body>
+</html>
