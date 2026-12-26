@@ -40,6 +40,8 @@ def clean_md_snippet(text: str, max_len: int = 160) -> str:
         s = line.strip()
         if not s or s.startswith("#") or s.startswith("```") or s.startswith("---") or s.startswith("|"):
             continue
+        if s.startswith("文件：") or s.startswith("示范片：") or s.startswith("Module:"):
+            continue
         s = re.sub(r"^[-*>\d.]+\s*", "", s)
         s = re.sub(r"\*\*(.*?)\*\*", r"\1", s)
         s = re.sub(r"`(.*?)`", r"\1", s)
@@ -51,11 +53,113 @@ def clean_md_snippet(text: str, max_len: int = 160) -> str:
     return (out[:max_len] + "…") if len(out) > max_len else out
 
 
+def whitebox_mg_prompt(title: str, subtitle: str, raw_md: str, about: str, palette: list, w: int, h: int, fps: int) -> str:
+    # Extract the actual prompt code block if present, strip hardcoded Creative seed story
+    m_block = re.search(r"```(?:text|markdown)?\s*\n(.*?)```", raw_md, re.S)
+    body = m_block.group(1).strip() if m_block else raw_md.strip()
+    # Replace hardcoded Creative seed section with generic slot so original demo plot never leaks
+    body = re.sub(
+        r"(?is)(Creative\s+seed\s*:?)(.*?)(\n\s*(?:Signature\s+features|Output|Constraints|Visual|Motion|Audio|Sound|Rules|Deliverable|##))",
+        r"\1\n- Theme / Subject: {{主题与故事线}}\n- Brand / Copy: {{品牌名与核心文案}}\n- Color Override: {{主配色，留空则沿用风格默认色板}}\n\3",
+        body,
+    )
+    pal_str = ", ".join(palette) if palette else "沿用风格默认色板"
+    return (
+        f"# 白模动效提示词：{title} ({subtitle})\n\n"
+        f"## 填空参数（直接替换即可套用新主题）\n"
+        f"- `{{{{主题}}}}`：你的视频主题 / 产品 / 观点\n"
+        f"- `{{{{核心文案}}}}`：屏幕上需要出现的标题与关键词\n"
+        f"- `{{{{画幅与帧率}}}}`：默认 `{w}×{h} · {fps}fps`（可改为竖屏 `1080×1920`）\n"
+        f"- `{{{{时长}}}}`：如 `10–30 秒`\n"
+        f"- `{{{{配色方案}}}}`：默认 `{pal_str}`\n\n"
+        f"## 核心风格特征（不可删改）\n"
+        f"{about}\n\n"
+        f"## 通用执行指令（已去原片剧情白模化）\n"
+        f"{body}\n"
+    )
+
+
+def whitebox_huashu_grammar(title: str, slug: str, raw_md: str, desc: str) -> str:
+    # Remove local demo path lines
+    cleaned = re.sub(r"(?m)^>?\s*示范片：.*$", "", raw_md)
+    cleaned = re.sub(r"(?m)^#\s+.*$", "", cleaned, count=1).strip()
+    return (
+        f"# 白模解说动画语法：{title} ({slug})\n\n"
+        f"## 填空参数\n"
+        f"- `{{{{主题}}}}`：你的科普 / 口播 / 讲解主题\n"
+        f"- `{{{{口播脚本}}}}`：需要拆解为镜头的逐字稿或要点列表\n"
+        f"- `{{{{核心视觉对象}}}}`：每句对应的图形 / 公式 / 图表 / 卡片\n"
+        f"- `{{{{画幅与时长}}}}`：如 `1080×1920` 竖屏或 `1920×1080` 横屏\n\n"
+        f"## 一句话语法核心\n"
+        f"{desc}\n\n"
+        f"## 可复用编排规范（去原片白模）\n"
+        f"{cleaned}\n"
+    )
+
+
+def whitebox_huashu_recipe(title: str, slug: str, raw_md: str, palette: list) -> str:
+    cleaned = re.sub(r"(?m)^#\s+.*$", "", raw_md, count=1)
+    cleaned = re.sub(r"(?m)^文件：.*$", "", cleaned)
+    cleaned = cleaned.strip()
+    pal_str = ", ".join(palette) if palette else "沿用配方色板"
+    return (
+        f"# 白模艺术画风配方：{title} ({slug})\n\n"
+        f"## 填空参数\n"
+        f"- `{{{{画面主体}}}}`：你要用此画风绘制的角色 / 场景 / 物体\n"
+        f"- `{{{{动作与运镜}}}}`：主体动态与镜头推进/摇移方式\n"
+        f"- `{{{{核心文案}}}}`：可选标题或字幕\n"
+        f"- `{{{{色板参考}}}}`：`{pal_str}`\n\n"
+        f"## 纯代码渲染与笔触材质白模规范\n"
+        f"严格保留以下媒介质感、笔触算法、光照与色板管线，将画面内容替换为 `{{{{画面主体}}}}`：\n\n"
+        f"{cleaned}\n"
+    )
+
+
+def whitebox_anidoodle(name: str, slug: str, fam: str, medium: str, raw_md: str, palette: list) -> str:
+    cleaned = re.sub(r"(?m)^#\s+.*$", "", raw_md, count=1)
+    cleaned = re.sub(r"(?m)^Module:.*$", "", cleaned)
+    cleaned = cleaned.strip()
+    pal_str = ", ".join(palette) if palette else "沿用该媒介自然色板"
+    return (
+        f"# 白模代码手绘动画：{name} ({slug})\n\n"
+        f"## 填空参数\n"
+        f"- `{{{{绘制主体}}}}`：你要表现的主体、角色或场景（替换一切示范素材）\n"
+        f"- `{{{{动作与镜头}}}}`：循环动效 / 推拉运镜 / 转场节奏\n"
+        f"- `{{{{画幅与时长}}}}`：如 `1080×1920` 或 `1920×1080`，`{{{{时长}}}}` 秒\n"
+        f"- `{{{{配色基调}}}}`：`{pal_str}`\n\n"
+        f"## 物理媒介与笔触白模规范（{fam}）\n"
+        f"- 核心媒介肌理：{medium}\n\n"
+        f"{cleaned}\n"
+    )
+
+
+def whitebox_code_anim(sid: str, name: str, series_label: str, category: str, desc: str, fit: str, tags: list, raw_md: str, palette: list) -> str:
+    # Keep code reference if present, strip repo-specific folder hints
+    cleaned = re.sub(r"(?m)^下面是我们自己写的参考实现：.*$", "参考 Canvas 2D 核心实现骨架（可直接替换其中文案/配色/参数）：", raw_md)
+    cleaned = re.sub(r"(?m)^#\s+.*$", "", cleaned, count=1).strip()
+    pal_str = ", ".join(palette) if palette else "按主题自定义高对比配色"
+    return (
+        f"# 白模代码动效：{name} ({sid})\n\n"
+        f"## 填空参数\n"
+        f"- `{{{{主题}}}}`：你的视频主题\n"
+        f"- `{{{{展示文案}}}}`：替换代码中默认的文字 / 标签 / 数据\n"
+        f"- `{{{{配色方案}}}}`：`{pal_str}`\n"
+        f"- `{{{{画幅与时长}}}}`：默认 `1080×1920` 或 `1920×1080`，按口播节奏控制时长\n\n"
+        f"## 视觉与动效白模定义\n"
+        f"- 风格归属：{series_label} · {category}\n"
+        f"- 核心视觉机制：{desc}\n"
+        f"- 适用情绪/场景：{fit or category}\n"
+        f"- 关键词：{', '.join(tags)}\n\n"
+        f"## 可复用实现参考\n"
+        f"{cleaned}\n"
+    )
+
+
 entries = []
 repos_meta = []
 
 # ==============================================================================
-# 0. 我的蒸馏风格 (Personal Distilled Reference Styles)
+# 0. 我的蒸馏风格 (Personal Distilled White-Box Skills)
 # ==============================================================================
 distilled_path = OUT_DIR / "scripts" / "my_distilled.json"
 if distilled_path.exists():
@@ -65,15 +169,15 @@ if distilled_path.exists():
     repos_meta.append({
         "id": "my-distilled",
         "name": "我的蒸馏风格",
-        "repo": "Personal Distilled",
-        "url": "https://www.instagram.com/pablodesign.art/",
-        "desc": "从你收藏的爆款参考视频中逐帧蒸馏沉淀的个人高定动效与口播排版配方，均附循环动图预览与可直接复用的完整提示词。",
+        "repo": "Personal Distilled · 白模库",
+        "url": "https://github.com/Kahoochen/video-style-atlas",
+        "desc": "从爆款参考视频中逐帧蒸馏并彻底「白模化」的个人高定特效/运镜/转场/花字 Skill，去题材化、带 {{填空参数}} 与循环动图预览。",
         "count": len(distilled_items),
         "banner": "",
     })
 
 # ==============================================================================
-# 1. Kahoochen/mg-styles-15
+# 1. Kahoochen/mg-styles-15 (White-Boxed)
 # ==============================================================================
 mg_dir = SKILLS_DIR / "mg-styles-15"
 data_js_text = (mg_dir / "site" / "data.js").read_text(encoding="utf-8")
@@ -84,16 +188,19 @@ mg_count = 0
 for film in mg_films:
     slug = film["slug"]
     prompt_path = mg_dir / "prompts" / f"{slug}.md"
-    full_prompt = prompt_path.read_text(encoding="utf-8") if prompt_path.exists() else ""
+    raw_md = prompt_path.read_text(encoding="utf-8") if prompt_path.exists() else ""
     webp_path = mg_dir / "docs" / "readme" / "films" / f"{slug}.webp"
     preview = copy_asset(webp_path, f"mg-styles-15/{slug}.webp") if webp_path.exists() else ""
 
     title = " ".join(film.get("name", [])) if isinstance(film.get("name"), list) else str(film.get("name", slug))
     subtitle = film.get("name_en") or film.get("en") or ""
-    work_full = (film.get("work") or "").strip()
     accent = film.get("accent") or "#7A4F2B"
     about = film.get("about", "")
-    quick = f"请使用「{title}（{subtitle}）」MG 动态设计风格制作视频包装：{about[:90]}"
+    palette = extract_colors(raw_md) or [accent]
+    w, h, fps = film.get("w", 1920), film.get("h", 1080), film.get("fps", 24)
+
+    quick = f"【白模】用「{title}（{subtitle}）」MG 风格制作 {{{{主题}}}}（文案={{{{核心文案}}}}，画幅={w}×{h}/{fps}fps）：保留核心视觉特征——{about[:82]}"
+    full_wb = whitebox_mg_prompt(title, subtitle, raw_md, about, palette, w, h, fps)
 
     entries.append({
         "id": f"mg-styles-15:{slug}",
@@ -105,16 +212,16 @@ for film in mg_films:
         "index": f"{film.get('n', 0):02d}",
         "title": title,
         "subtitle": subtitle,
-        "category": "MG 动态设计",
-        "tags": ["MG 动态设计", f"{film.get('fps', 24)}fps", f"{film.get('w', 1920)}×{film.get('h', 1080)}", "动态预览"],
+        "category": "MG 动态设计（白模）",
+        "tags": ["白模提示词", "MG 动态设计", f"{fps}fps", "动态预览"],
         "accent": accent,
-        "palette": extract_colors(full_prompt) or [accent],
+        "palette": palette,
         "description": about,
-        "fit": f"示范片《{work_full}》({film.get('dur', 10)}s) · 产品片 / 片头 / 数据动效" if work_full else f"MG 动态设计 / 产品片 / 片头（{film.get('dur', 10)}s 示范）",
+        "fit": "MG 动态设计 / 产品片 / 片头 / 数据动效（已去原片剧情白模化）",
         "preview": preview,
         "previewType": "animated" if preview else "none",
         "quickPrompt": quick,
-        "fullPrompt": full_prompt or about,
+        "fullPrompt": full_wb,
     })
     mg_count += 1
 
@@ -123,27 +230,25 @@ repos_meta.append({
     "name": "MG 动效 15",
     "repo": "Kahoochen/mg-styles-15",
     "url": "https://github.com/Kahoochen/mg-styles-15",
-    "desc": "15 种 MG 动态设计风格（扁平矢量、等轴 2.5D、线条动画、3D 渲染、HUD、综艺花字等），均附动态预览与完整单提示词。",
+    "desc": "15 种 MG 动态设计风格（已全部去原片故事白模化，带 {{填空参数}}、核心风格特征与循环动图预览）。",
     "count": mg_count,
     "banner": "",
 })
 
 # ==============================================================================
-# 2. Kahoochen/huashu-art-motion
+# 2. Kahoochen/huashu-art-motion (White-Boxed)
 # ==============================================================================
 hs_dir = SKILLS_DIR / "huashu-art-motion"
 hs_banner = ""
 if (hs_dir / "assets" / "全风格总览.jpg").exists():
     hs_banner = copy_asset(hs_dir / "assets" / "全风格总览.jpg", "huashu-art-motion/overview.jpg")
 
-# Build lookup of available evidence/showcase images
 hs_evidence = {}
 ev_dir = hs_dir / "assets" / "新风格v2_证据"
 if ev_dir.exists():
     for f in ev_dir.iterdir():
         if f.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp", ".gif"}:
             hs_evidence[f.stem.lower()] = f
-            # also index by numeric prefix
             m_num = re.match(r"^(\d+)", f.stem)
             if m_num:
                 hs_evidence[m_num.group(1)] = f
@@ -155,7 +260,6 @@ hs_showcase_map = {
     "14_8bit": hs_dir / "assets" / "showcase" / "pixel.gif",
 }
 
-# Slice 35 classic tiles from 全风格总览.jpg (exact 6x6 grid of 480x270 tiles)
 hs_overview_tiles = {}
 hs_overview_path = hs_dir / "assets" / "全风格总览.jpg"
 if hs_overview_path.exists():
@@ -181,7 +285,7 @@ if hs_overview_path.exists():
             hs_overview_tiles[tile_slug] = f"assets/huashu-art-motion/tile_{tile_slug}.jpg"
 
 hs_count = 0
-# 2a. 9 动画语法
+# 2a. 9 解说动画语法 (White-Boxed)
 grammar_dir = hs_dir / "references" / "动画语法"
 for md_file in sorted(grammar_dir.glob("*.md")):
     txt = md_file.read_text(encoding="utf-8")
@@ -189,7 +293,6 @@ for md_file in sorted(grammar_dir.glob("*.md")):
     first_line = txt.splitlines()[0].lstrip("# ").strip() if txt.splitlines() else slug
     parts = first_line.split("·", 1)
     title = parts[1].strip() if len(parts) > 1 else first_line
-    # Extract one-line grammar
     m_line = re.search(r"一句话语法：\*\*(.*?)\*\*", txt)
     desc = m_line.group(1) if m_line else clean_md_snippet(txt, 140)
     img_path = hs_dir / "assets" / "动画语法" / f"{slug}_总览.jpg"
@@ -204,21 +307,21 @@ for md_file in sorted(grammar_dir.glob("*.md")):
         "slug": slug,
         "index": slug.upper(),
         "title": title,
-        "subtitle": f"解说动画语法 · {slug}",
-        "category": "解说动画语法",
-        "tags": ["解说语法", "口播包装", "结构模板"],
+        "subtitle": f"解说动画语法白模 · {slug}",
+        "category": "解说动画语法（白模）",
+        "tags": ["白模提示词", "解说语法", "口播包装", "结构模板"],
         "accent": "#2E6F5E",
         "palette": extract_colors(txt) or ["#2E6F5E", "#1F2937"],
         "description": desc,
         "fit": "知识科普 / 口播解说 / 财经图表 / 动态排版",
         "preview": preview,
         "previewType": "image" if preview else "none",
-        "quickPrompt": f"按「{title}」解说语法编排视频镜头：{desc}",
-        "fullPrompt": txt,
+        "quickPrompt": f"【白模】按「{title}」解说语法编排 {{{{主题/口播脚本}}}}：{desc}",
+        "fullPrompt": whitebox_huashu_grammar(title, slug, txt, desc),
     })
     hs_count += 1
 
-# 2b. 57 风格配方
+# 2b. 57 风格配方 (White-Boxed)
 recipe_dir = hs_dir / "references" / "风格配方"
 for md_file in sorted(recipe_dir.glob("*.md")):
     txt = md_file.read_text(encoding="utf-8")
@@ -229,7 +332,6 @@ for md_file in sorted(recipe_dir.glob("*.md")):
     m_num = re.match(r"^(\d+)", slug)
     num_str = m_num.group(1) if m_num else slug
 
-    # Match preview
     preview = ""
     preview_type = "none"
     if slug in hs_showcase_map and hs_showcase_map[slug].exists():
@@ -252,7 +354,7 @@ for md_file in sorted(recipe_dir.glob("*.md")):
     accent = palette[0] if palette else "#8C4A32"
     desc = clean_md_snippet(txt, 140)
     is_v2 = int(num_str) >= 37 if num_str.isdigit() else False
-    cat = "艺术流派 v2 配方" if is_v2 else "经典艺术画风"
+    cat = "艺术流派 v2 配方（白模）" if is_v2 else "经典艺术画风（白模）"
 
     entries.append({
         "id": f"huashu-art-motion:{slug}",
@@ -265,15 +367,15 @@ for md_file in sorted(recipe_dir.glob("*.md")):
         "title": title,
         "subtitle": slug.replace("_", " "),
         "category": cat,
-        "tags": ["艺术画风", "纯代码绘制", "动态预览" if preview_type == "animated" else ("含参考图" if preview else "风格配方")],
+        "tags": ["白模提示词", "艺术画风", "纯代码绘制", "动态预览" if preview_type == "animated" else ("含参考图" if preview else "风格配方")],
         "accent": accent,
         "palette": palette or [accent],
         "description": desc,
         "fit": "艺术短片 / 文化科普 / 视觉叙事 / 风格化转场",
         "preview": preview,
         "previewType": preview_type,
-        "quickPrompt": f"使用 huashu-art-motion「{title}（{slug}）」艺术风格配方绘制代码动画，保留其笔触材质与色板特征。",
-        "fullPrompt": txt,
+        "quickPrompt": f"【白模】用「{title}（{slug}）」纯代码艺术画风绘制 {{{{画面主体与动作}}}}：保留其专属笔触材质、光影管线与色板（{', '.join(palette[:3]) if palette else '原配方色板'}）。",
+        "fullPrompt": whitebox_huashu_recipe(title, slug, txt, palette),
     })
     hs_count += 1
 
@@ -282,14 +384,14 @@ repos_meta.append({
     "name": "画术艺术动画",
     "repo": "Kahoochen/huashu-art-motion",
     "url": "https://github.com/Kahoochen/huashu-art-motion",
-    "desc": "57 种艺术流派纯代码风格配方 + 9 种解说动画语法（3B1B、Vox、Kurzgesagt、白板等），用代码让名画动起来。",
+    "desc": "57 套艺术流派代码画风 + 9 套解说动画语法（已全部去除本地路径并白模化，支持 {{填空参数}} 直接套用新主题）。",
     "count": hs_count,
     "banner": hs_banner,
     "bannerLabel": "查看全风格总览大图",
 })
 
 # ==============================================================================
-# 3. Kahoochen/lemo-opuscar
+# 3. Kahoochen/lemo-opuscar (White-Boxed — demo film plots stripped from prompts!)
 # ==============================================================================
 lemo_cat_path = OUT_DIR / "scripts" / "lemo_catalog.json"
 lemo_imgs_path = OUT_DIR / "scripts" / "lemo_imgs.txt"
@@ -306,22 +408,29 @@ for item in lemo_catalog:
     title = item.get("cn") or item.get("en") or slug
     subtitle = item.get("en") or slug
     cat = item.get("cat") or "电影风格"
+    cat_en = item.get("cat_en") or ""
     uses = item.get("uses") or []
     line_cn = item.get("line_cn") or item.get("line") or ""
     film_cn = item.get("film_cn") or item.get("film") or ""
     dur = item.get("dur", "")
-    desc = f"示范片《{film_cn}》（{dur}s）：{line_cn}" if film_cn else line_cn
+    desc = f"视觉类别：{cat}（样片《{film_cn}》{dur}s，{line_cn}）" if film_cn else line_cn
     fit = " / ".join(uses) if uses else cat
 
-    quick = f"使用 Lemo-Opuscar「{title}（{subtitle}）」电影级代码短片风格制作视频。适用：{fit}。参考基调：{line_cn}"
+    # Pure White-Box prompt: ZERO demo story leakage!
+    quick = f"【白模】用「{title}（{subtitle}）」纯代码短片风格制作 {{{{主题}}}}（文案={{{{核心文案}}}}，时长={{{{时长}}}}）：严格遵循 {cat}（{cat_en}）视觉质感、构图节奏与镜头语法，适配场景：{fit}。"
     full_prompt = (
-        f"# {item.get('num', '')} · {title} ({subtitle})\n"
-        f"- 分类：{cat} ({item.get('cat_en', '')})\n"
-        f"- 示范片：{film_cn} / {item.get('film', '')} ({dur}s)\n"
-        f"- 一句话简介：{line_cn}\n"
-        f"- English: {item.get('line', '')}\n"
-        f"- 适用场景：{fit}\n"
-        f"- 完整风格提示词文件：https://github.com/Kahoochen/lemo-opuscar/blob/main/styles/{slug}.md\n"
+        f"# 白模代码短片风格：{title} ({subtitle})\n\n"
+        f"## 填空参数（已剔除原样片剧情）\n"
+        f"- `{{{{主题}}}}`：你要制作的短片 / 解说 / 宣传片主题\n"
+        f"- `{{{{核心文案}}}}`：分镜字幕、标题或解说词\n"
+        f"- `{{{{画幅与时长}}}}`：如 `1920×1080` 或 `1080×1920`，时长 `{{{{时长}}}}` 秒\n"
+        f"- `{{{{自定义配色}}}}`：留空则沿用 `{title}` 标准视觉色板\n\n"
+        f"## 风格白模定位\n"
+        f"- 风格编号：`{str(item.get('num', '')).zfill(2)}` · Slug：`{slug}`\n"
+        f"- 视觉大类：{cat} ({cat_en})\n"
+        f"- 最佳适用：{fit}\n"
+        f"- 执行要求：以纯代码程序化渲染实现 `{subtitle}` 标志性的材质肌理、镜头调度、节奏切分与动态排版，严禁照搬原样片剧情，所有画面内容与文字均替换为上述 `{{{{填空参数}}}}`。\n"
+        f"- 完整风格底层规范源码：https://github.com/Kahoochen/lemo-opuscar/blob/main/styles/{slug}.md\n"
     )
 
     entries.append({
@@ -334,8 +443,8 @@ for item in lemo_catalog:
         "index": str(item.get("num", "")).zfill(2),
         "title": title,
         "subtitle": subtitle,
-        "category": cat,
-        "tags": [cat] + uses[:2],
+        "category": f"{cat}（白模）",
+        "tags": ["白模提示词", cat] + uses[:2],
         "accent": "#9A5B2C",
         "palette": ["#9A5B2C", "#2C2825"],
         "description": desc,
@@ -352,13 +461,13 @@ repos_meta.append({
     "name": "Lemo-Opuscar 99",
     "repo": "Kahoochen/lemo-opuscar",
     "url": "https://github.com/Kahoochen/lemo-opuscar",
-    "desc": "99 套纯代码电影短片风格工具箱（剪辑纪实、油画厚涂、卫星简报、产品拆解、浮世绘等），全系附带样片静帧。",
+    "desc": "99 套纯代码电影短片风格白模（已剥离原样片剧情，保留视觉质感、镜头语法与 99 张样片参考静帧）。",
     "count": lemo_count,
     "banner": "",
 })
 
 # ==============================================================================
-# 4. Kahoochen/anidoodle
+# 4. Kahoochen/anidoodle (White-Boxed)
 # ==============================================================================
 ad_dir = SKILLS_DIR / "anidoodle"
 ad_banner = ""
@@ -388,12 +497,12 @@ if ad_sheet_path.exists():
 
 ad_styles = json.loads((ad_dir / "engine" / "styles.gen.json").read_text(encoding="utf-8"))
 family_cn = {
-    "dry media": "干画媒介 Dry Media",
-    "wet media": "湿画媒介 Wet Media",
-    "print & ink": "版画与墨线 Print & Ink",
-    "flat & graphic": "扁平与图形 Flat & Graphic",
-    "3d & craft": "立体与手工 3D & Craft",
-    "screen & digital": "屏幕与数字 Screen & Digital",
+    "dry media": "干画媒介 Dry Media（白模）",
+    "wet media": "湿画媒介 Wet Media（白模）",
+    "print & ink": "版画与墨线 Print & Ink（白模）",
+    "flat & graphic": "扁平与图形 Flat & Graphic（白模）",
+    "3d & craft": "立体与手工 3D & Craft（白模）",
+    "screen & digital": "屏幕与数字 Screen & Digital（白模）",
 }
 
 ad_count = 0
@@ -403,10 +512,9 @@ for idx, st in enumerate(ad_styles, 1):
     fam = st.get("family", "other")
     cat = family_cn.get(fam, fam)
     medium = st.get("medium", "")
-    hero = st.get("hero", "")
     ref_md = ad_dir / "references" / "styles" / f"{slug}.md"
-    full_prompt = ref_md.read_text(encoding="utf-8") if ref_md.exists() else f"# {name} ({slug})\n\nFamily: {fam}\nMedium: {medium}\nHero demo: {hero}"
-    palette = extract_colors(full_prompt)
+    raw_md = ref_md.read_text(encoding="utf-8") if ref_md.exists() else f"Family: {fam}\nMedium: {medium}"
+    palette = extract_colors(raw_md)
     accent = palette[0] if palette else "#5A6B5C"
 
     entries.append({
@@ -420,15 +528,15 @@ for idx, st in enumerate(ad_styles, 1):
         "title": name,
         "subtitle": f"{slug} · {fam}",
         "category": cat,
-        "tags": [fam, "Anidoodle", "确定性渲染"],
+        "tags": ["白模提示词", fam, "确定性渲染"],
         "accent": accent,
         "palette": palette or [accent],
         "description": medium,
-        "fit": f"代码插画 / 3D 动效 / 科普短片（示范主题：{hero}）" if hero else "代码插画 / 循环动效 / 科普短片",
+        "fit": "代码手绘插画 / 循环动效 / 科普短片（已去示范物体白模化）",
         "preview": ad_tiles.get(slug, ""),
         "previewType": "image" if slug in ad_tiles else "none",
-        "quickPrompt": f"使用 Anidoodle「{name}（{slug}）」风格：{medium}",
-        "fullPrompt": full_prompt,
+        "quickPrompt": f"【白模】用「{name}（{slug}）」物理媒介手绘风格绘制 {{{{绘制主体与动作}}}}：严格模拟其纸张与笔触肌理——{medium[:110]}",
+        "fullPrompt": whitebox_anidoodle(name, slug, fam, medium, raw_md, palette),
     })
     ad_count += 1
 
@@ -437,14 +545,14 @@ repos_meta.append({
     "name": "Anidoodle 32",
     "repo": "Kahoochen/anidoodle",
     "url": "https://github.com/Kahoochen/anidoodle",
-    "desc": "32 种确定性代码手绘与动画风格（干/湿媒介、版画、扁平、手作、屏幕），附完整媒介肌理说明与 32 风格总览图。",
+    "desc": "32 种确定性代码手绘媒介白模（已剥离示范物体，保留完整物理媒介与笔触肌理规范 + 32 张单卡切图预览）。",
     "count": ad_count,
     "banner": ad_banner,
     "bannerLabel": "查看 32 种风格总览 Contact Sheet",
 })
 
 # ==============================================================================
-# 5. Kahoochen/code-animation-prompts
+# 5. Kahoochen/code-animation-prompts (White-Boxed)
 # ==============================================================================
 cap_dir = SKILLS_DIR / "code-animation-prompts"
 cap_cat = json.loads((cap_dir / "references" / "catalog.json").read_text(encoding="utf-8"))
@@ -459,11 +567,11 @@ for item in cap_cat.get("entries", []):
     category = item.get("category") or series_label
     desc = item.get("description") or ""
     fit = item.get("fit") or ""
-    tags = list(dict.fromkeys([series_label] + (item.get("tags") or [])[:3]))
+    tags = list(dict.fromkeys(["白模提示词", series_label] + (item.get("tags") or [])[:2]))
 
     rel_md = item.get("file") or ""
     md_path = cap_dir / rel_md if rel_md else None
-    full_prompt = md_path.read_text(encoding="utf-8") if (md_path and md_path.exists()) else desc
+    raw_md = md_path.read_text(encoding="utf-8") if (md_path and md_path.exists()) else desc
 
     rel_img = item.get("image") or ""
     img_path = cap_dir / rel_img if rel_img else None
@@ -472,23 +580,23 @@ for item in cap_cat.get("entries", []):
         safe_name = f"{sid}{img_path.suffix.lower()}"
         preview = copy_asset(img_path, f"code-animation-prompts/{safe_name}")
 
-    palette = extract_colors(full_prompt)
+    palette = extract_colors(raw_md)
     accent = palette[0] if palette else "#6E4726"
 
-    # Extract concise prompt line
-    quick = f"【{sid} {name}】{desc}" + (f" 适用场景：{fit}" if fit else "")
+    quick = f"【白模】用「{name}（{sid}）」代码动效呈现 {{{{主题与文案}}}}：{desc}" + (f"（适配情绪/场景：{fit}）" if fit else "")
+    full_wb = whitebox_code_anim(sid, name, series_label, category, desc, fit, item.get("tags") or [], raw_md, palette)
 
     entries.append({
         "id": f"code-animation-prompts:{sid}",
         "repo": "code-animation-prompts",
         "repoName": "代码动画 341",
         "repoUrl": "https://github.com/Kahoochen/code-animation-prompts",
-        "sourceUrl": f"https://github.com/Kahoochen/code-animation-prompts",
+        "sourceUrl": "https://github.com/Kahoochen/code-animation-prompts",
         "slug": sid,
         "index": sid,
         "title": name,
         "subtitle": f"{series_label} · {category}",
-        "category": series_label,
+        "category": f"{series_label}（白模）",
         "tags": tags,
         "accent": accent,
         "palette": palette or [accent],
@@ -497,7 +605,7 @@ for item in cap_cat.get("entries", []):
         "preview": preview,
         "previewType": "image" if preview else "none",
         "quickPrompt": quick,
-        "fullPrompt": full_prompt,
+        "fullPrompt": full_wb,
     })
     cap_count += 1
 
@@ -506,7 +614,7 @@ repos_meta.append({
     "name": "代码动画 341",
     "repo": "Kahoochen/code-animation-prompts",
     "url": "https://github.com/Kahoochen/code-animation-prompts",
-    "desc": "341 种代码动画风格提示词与 196 张参考静帧（覆盖动态风格、卡通画风、中国风、现成版式、奥斯卡 98 部等 10 大系列）。",
+    "desc": "341 种代码动效白模提示词与 196 张参考静帧（已统一封装 {{填空参数}}、核心动效机制与可复用 Canvas 骨架）。",
     "count": cap_count,
     "banner": "",
 })
@@ -533,17 +641,20 @@ if letz_path.exists():
         num_str = str(item.get("number") or idx).zfill(3)
 
         desc = dating if dating else f"{title} ({cat}) — Atlas of Visual Effects"
-        quick = f"Visual style reference: {title} ({cat}). {dating}. Apply authentic {title.lower()} optical texture, tonal palette, and period-accurate visual craft."
+        quick = f"【白模】为 {{{{画面主体}}}} 施加「{title}（{cat}）」光学/影像特效：还原其标志性光学质感、颗粒与色调特征（{dating}）。"
         full_prompt = (
-            f"# {title} ({cat})\n"
-            f"- Slug: {slug}\n"
-            f"- Type: {kind} · Era/Chapter: {cat}\n"
+            f"# 白模视觉特效：{title} ({cat})\n\n"
+            f"## 填空参数\n"
+            f"- `{{{{画面主体}}}}`：你要施加该视觉特效的人物 / 场景 / 镜头\n"
+            f"- `{{{{强度}}}}`：轻度质感点缀 / 强风格化全屏复刻\n\n"
+            f"## 光学与时代特征\n"
+            f"- Slug: `{slug}` · Type: `{kind}` · Era/Chapter: `{cat}`\n"
             f"- Origin / Dating: {dating}\n"
             f"- Typography Pairing: {font_info} ({item.get('fontCategory', '')})\n"
-            f"- LetzAI Reference Page: {page_url}\n\n"
-            f"## Reusable Prompt\n"
-            f"Create visuals in the style of {title} ({cat}): {dating}. "
-            f"Emphasize the authentic optical artifacts, surface grain, lighting, and color science characteristic of {title}.\n"
+            f"- Reference Page: {page_url}\n\n"
+            f"## 通用执行提示词\n"
+            f"Render {{{{画面主体}}}} in the authentic visual effect style of {title} ({cat}): {dating}. "
+            f"Reproduce its period-accurate optical artifacts, surface grain, lighting falloff, and tonal color science.\n"
         )
 
         entries.append({
@@ -557,7 +668,7 @@ if letz_path.exists():
             "title": title,
             "subtitle": f"{cat} · {kind}",
             "category": cat,
-            "tags": [cat, kind, "LetzAI 图鉴"],
+            "tags": ["白模提示词", cat, "LetzAI 图鉴"],
             "accent": "#6E4726",
             "palette": ["#6E4726", "#231F1D"],
             "description": desc,
@@ -574,7 +685,7 @@ if letz_path.exists():
         "name": "影像艺术史 527",
         "repo": "atlas.letz.ai",
         "url": "https://atlas.letz.ai/",
-        "desc": "收录 Atlas of Visual Effects（1820s–2020s）全站 527 种影像与视觉特效图鉴（含 Chronophotography、达盖尔银版法、蓝晒、光学与现代 VFX），全部带视觉预览与原页面直链。",
+        "desc": "收录 Atlas of Visual Effects（1820s–2020s）全站 527 种影像与视觉特效白模图鉴，全部带视觉预览与原页面直链。",
         "count": letz_count,
         "banner": "",
     })
@@ -588,7 +699,7 @@ summary = {
     "withPreview": with_preview,
     "animatedCount": animated_count,
     "repoCount": len(repos_meta),
-    "generatedAt": "2026-12-26",
+    "generatedAt": "2026-12-27",
 }
 
 out_js = OUT_DIR / "data.js"

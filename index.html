@@ -926,7 +926,7 @@
           <p id="lightboxSub"></p>
         </div>
         <div style="display:flex; gap:8px;">
-          <button class="btn-card-primary" id="lightboxCopyBtn">复制完整提示词</button>
+          <button class="btn-card-primary" id="lightboxCopyBtn">复制白模提示词</button>
           <button class="btn-outline" id="lightboxCloseBtn">关闭 (ESC)</button>
         </div>
       </div>
@@ -1161,7 +1161,7 @@
               <p class="card-fit"><strong>适合：</strong>${esc(s.fit || s.category)}</p>
               <div class="prompt-box" title="快速提示词摘要">${esc(s.quickPrompt)}</div>
               <div class="card-actions">
-                <button class="btn-card-primary" data-copy-prompt="${esc(s.id)}">复制提示词</button>
+                <button class="btn-card-primary" data-copy-prompt="${esc(s.id)}">复制白模提示词</button>
                 <button class="btn-card-secondary" data-copy-name="${esc(s.id)}">复制风格名</button>
                 <button class="btn-card-mix ${isSel ? "active" : ""}" data-toggle-mix="${esc(s.id)}">
                   ${isSel ? "✓ 已入组合" : "+ 加入组合"}
@@ -1422,7 +1422,7 @@
       el.mixCopyBtn.addEventListener("click", () => {
         const picked = state.selectedIds.map((id) => STYLE_MAP.get(id)).filter(Boolean);
         if (!picked.length) return;
-        const header = `请融合以下 ${picked.length} 套视频风格库配置进行视频包装设计：\n` +
+        const header = `# 多风格融合白模指令（共融合 ${picked.length} 项）\n\n## 统一填空参数（请替换为你的内容）\n- {{主题}}：你的视频核心主题\n- {{核心文案}}：你的口播脚本 / 屏幕标题与重点词\n- {{画幅与时长}}：如 1080×1920（9:16 竖屏），时长 30–60 秒\n- {{主配色}}：留空则沿用所选主风格色板\n\n## 本次组合清单\n` +
           picked.map((s, i) => `${i + 1}. 【${s.title}】(${s.repoName} / ${s.slug}) — ${s.category}`).join("\n");
         const details = picked
           .map((s, i) => `\n---\n### 风格 ${i + 1}：${s.title} (${s.slug})\n来源：${s.sourceUrl}\n\n${s.fullPrompt || s.quickPrompt}`)
