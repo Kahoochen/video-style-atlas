@@ -1,0 +1,43 @@
+import { FontToken } from '../types';
+
+export const FONTS_LIBRARY: Record<string, FontToken> = {
+  'font-grotesque-cn': {
+    id: 'font-grotesque-cn',
+    name: '粗几何黑体 · Grotesque CN',
+    version: '1.0.0',
+    category: '无衬线 / 强冲击',
+    tags: ['口播主标题', '暗黑科技', '现代几何'],
+    displayFamily: '"PingFang SC", "Microsoft YaHei", "Inter", system-ui, sans-serif',
+    bodyFamily: '"PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
+    monoFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+    displayWeight: 800,
+    letterSpacing: '-0.02em',
+    usage: '适合高留存暗黑动效、观点大字、数据指标卡，笔画粗壮清晰。',
+  },
+  'font-editorial-serif': {
+    id: 'font-editorial-serif',
+    name: '人文杂志宋体 · Editorial Serif',
+    version: '1.0.0',
+    category: '衬线 / 杂志人文',
+    tags: ['人文科普', '暖纸杂志', '质感金句'],
+    displayFamily: '"Songti SC", "Noto Serif SC", "SimSun", Georgia, serif',
+    bodyFamily: '"PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
+    monoFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+    displayWeight: 700,
+    letterSpacing: '0.01em',
+    usage: '适合文化科普、书评、人物故事、暖纸风知识卡片。',
+  },
+  'font-tech-mono': {
+    id: 'font-tech-mono',
+    name: '实验室等宽 · Tech Mono',
+    version: '1.0.0',
+    category: '等宽 / 硬核算法',
+    tags: ['代码科普', '遥测数据', 'AI实验室'],
+    displayFamily: '"JetBrains Mono", "Cascadia Code", Consolas, "Microsoft YaHei", monospace',
+    bodyFamily: '"PingFang SC", "Microsoft YaHei", monospace',
+    monoFamily: '"JetBrains Mono", Consolas, monospace',
+    displayWeight: 700,
+    letterSpacing: '-0.01em',
+    usage: '适合算法可视化、参数遥测、工程代码演示。',
+  },
+};

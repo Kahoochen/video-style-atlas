@@ -824,6 +824,97 @@
     .lightbox-bar h4 { margin: 0 0 2px; font-size: 16px; }
     .lightbox-bar p { margin: 0; font-size: 12.5px; color: var(--ink-2); }
 
+    /* Mode Switcher & 4-Library Asset Hub */
+    .mode-switch {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+    .variant-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .variant-pill {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .variant-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFF;
+      font-weight: 600;
+    }
+    .btn-danger {
+      border: 1px solid #E5C2C2;
+      background: #FFF6F6;
+      color: #B42318;
+      font-size: 12px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .btn-danger:hover { background: #FEE4E2; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 15, 13, 0.72);
+      backdrop-filter: blur(5px);
+      z-index: 70;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: min(680px, 100%);
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-box textarea {
+      width: 100%;
+      min-height: 220px;
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #FBF9F5;
+      color: var(--ink);
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -862,6 +953,33 @@
       </p>
     </header>
 
+    <div class="mode-switch" id="modeSwitch">
+      <button class="mode-btn active" data-mode="hub">⚡ AI 动效素材库（四库 · Remotion 可调用）</button>
+      <button class="mode-btn" data-mode="atlas">📚 全量灵感图鉴（1,097 白模参考）</button>
+    </div>
+
+    <!-- 模式 A：AI 动效素材库（动效模板 / 风格 / 字体 / 背景四库） -->
+    <section id="hubView">
+      <nav class="tabs-bar" id="hubTabs">
+        <button class="tab-btn active" data-hub="templates">动效模板 <span class="tab-count" id="cnt-templates">0</span></button>
+        <button class="tab-btn" data-hub="styles">风格库 <span class="tab-count" id="cnt-styles">0</span></button>
+        <button class="tab-btn" data-hub="fonts">字体库 <span class="tab-count" id="cnt-fonts">0</span></button>
+        <button class="tab-btn" data-hub="backgrounds">背景库 <span class="tab-count" id="cnt-backgrounds">0</span></button>
+      </nav>
+      <div class="toolbar" style="margin-bottom:16px;">
+        <div class="search-box">
+          <input type="text" id="hubSearch" placeholder="按名称、分类、标签、依赖或参数搜索资产..." autocomplete="off" />
+        </div>
+        <select class="select-ctrl" id="hubCategory"><option value="all">全部分类</option></select>
+        <button class="btn-primary" id="hubImportBtn">+ 导入资产 (JSON)</button>
+        <button class="btn-outline" id="hubExportBtn">导出四库 JSON</button>
+        <button class="btn-outline" id="hubResetBtn">恢复默认</button>
+      </div>
+      <div class="card-grid" id="hubGrid"></div>
+    </section>
+
+    <!-- 模式 B：全量灵感图鉴（原有 1,097 条白模参考） -->
+    <section id="atlasView" style="display:none;">
     <nav class="tabs-bar" id="tabsBar" aria-label="风格库切换"></nav>
 
     <div class="stats-row" id="statsRow"></div>
@@ -903,6 +1021,31 @@
     <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
       <button class="btn-load-more" id="loadMoreBtn">加载更多风格</button>
     </div>
+    </section>
+  </div>
+
+  <!-- 导入资产 JSON 模态框 -->
+  <div class="modal-backdrop" id="importModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;font-size:16px;">导入新资产到四库（JSON）</h3>
+        <button class="btn-outline" id="importCloseBtn">关闭</button>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <label style="font-size:13px;color:var(--ink-2);">目标库：</label>
+        <select class="select-ctrl" id="importTarget">
+          <option value="templates">动效模板 (templates)</option>
+          <option value="styles">风格库 (styles)</option>
+          <option value="fonts">字体库 (fonts)</option>
+          <option value="backgrounds">背景库 (backgrounds)</option>
+        </select>
+      </div>
+      <textarea id="importJsonInput" placeholder='{"id":"custom-01","name":"自定义资产","version":"1.0.0","category":"自定义","tags":["标签"],"sourcePath":"remotion-lib/src/...","dependencies":["remotion@^4.0.250"],"usage":"使用说明","callConfig":{}}'></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn-outline" id="importFillSampleBtn">填入示例 JSON</button>
+        <button class="btn-primary" id="importConfirmBtn">确认导入</button>
+      </div>
+    </div>
   </div>
 
   <!-- 风格库排列组合悬浮条 -->
@@ -935,6 +1078,7 @@
 
   <div class="toast" id="toast"></div>
 
+  <script src="assets-registry.js"></script>
   <script src="data.js"></script>
   <script>
     (function () {
@@ -1452,6 +1596,271 @@
       updateCategoryOptions();
       renderRepoBanner();
       renderGrid();
+
+      // =========================================================================
+      // AI 动效素材库（四库：动效模板 / 风格 / 字体 / 背景）完整逻辑
+      // =========================================================================
+      const HUB_STORAGE_KEY = "kahoochen_motion_asset_registry_v1";
+      function loadRegistry() {
+        try {
+          const saved = localStorage.getItem(HUB_STORAGE_KEY);
+          if (saved) return JSON.parse(saved);
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(window.MOTION_ASSET_REGISTRY || { templates: [], styles: [], fonts: [], backgrounds: [] }));
+      }
+      function saveRegistry(reg) {
+        try { localStorage.setItem(HUB_STORAGE_KEY, JSON.stringify(reg)); } catch (e) {}
+      }
+
+      let registry = loadRegistry();
+      const hubState = { mode: "hub", tab: "templates", query: "", category: "all", activeVariants: {} };
+
+      const hubEl = {
+        modeSwitch: document.getElementById("modeSwitch"),
+        hubView: document.getElementById("hubView"),
+        atlasView: document.getElementById("atlasView"),
+        hubTabs: document.getElementById("hubTabs"),
+        hubSearch: document.getElementById("hubSearch"),
+        hubCategory: document.getElementById("hubCategory"),
+        hubGrid: document.getElementById("hubGrid"),
+        hubImportBtn: document.getElementById("hubImportBtn"),
+        hubExportBtn: document.getElementById("hubExportBtn"),
+        hubResetBtn: document.getElementById("hubResetBtn"),
+        importModal: document.getElementById("importModal"),
+        importCloseBtn: document.getElementById("importCloseBtn"),
+        importTarget: document.getElementById("importTarget"),
+        importJsonInput: document.getElementById("importJsonInput"),
+        importFillSampleBtn: document.getElementById("importFillSampleBtn"),
+        importConfirmBtn: document.getElementById("importConfirmBtn"),
+      };
+
+      function updateHubCounts() {
+        ["templates", "styles", "fonts", "backgrounds"].forEach((k) => {
+          const n = document.getElementById("cnt-" + k);
+          if (n) n.textContent = (registry[k] || []).length;
+        });
+      }
+
+      function updateHubCategories() {
+        const list = registry[hubState.tab] || [];
+        const cats = Array.from(new Set(list.map((x) => x.category || "未分类")));
+        hubEl.hubCategory.innerHTML = [`<option value="all">全部分类（${list.length}）</option>`]
+          .concat(cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`))
+          .join("");
+        if (!cats.includes(hubState.category)) hubState.category = "all";
+        hubEl.hubCategory.value = hubState.category;
+      }
+
+      function renderHubPreview(item, tab) {
+        if (tab === "templates" && item.variants) {
+          const vKeys = Object.keys(item.variants);
+          const curKey = hubState.activeVariants[item.id] || vKeys[0];
+          const v = item.variants[curKey] || item.variants[vKeys[0]];
+          return `
+            <div class="card-media" data-hub-lightbox="${esc(item.id)}" title="点击大窗预览">
+              <img src="${esc(v.preview)}" alt="${esc(item.name)}" />
+              <span class="media-badge-tl">${esc(v.label)}</span>
+              <span class="media-badge-tr">v${esc(item.version || "1.0.0")}</span>
+              <span class="media-badge-bl">${esc(v.compositionId || item.id)}</span>
+            </div>`;
+        }
+        if (tab === "styles") {
+          const sw = (item.palette || ["#111", "#FF5A00"]).map((c) => `<span class="swatch" style="background:${esc(c)};height:42px;"></span>`).join("");
+          return `<div class="card-media" data-hub-lightbox="${esc(item.id)}" style="background:#FAF7F2;"><div class="specimen"><span class="media-badge-tl">StyleToken · v${esc(item.version)}</span><div class="specimen-swatches">${sw}</div><div class="specimen-title">${esc(item.name)}</div></div></div>`;
+        }
+        if (tab === "fonts") {
+          return `<div class="card-media" data-hub-lightbox="${esc(item.id)}" style="background:#18181B;color:#FFF;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;text-align:center;"><span class="media-badge-tl">FontToken · W${esc(item.weight || 700)}</span><div style="font-family:${esc(item.sampleFamily)};font-weight:${esc(item.weight || 700)};font-size:38px;letter-spacing:-0.02em;">Aa 永 0123</div><div style="font-size:12px;color:#A1A1AA;margin-top:6px;">${esc(item.name)}</div></div>`;
+        }
+        // backgrounds
+        const pat = item.pattern === "dots"
+          ? `radial-gradient(${item.gridColor} 1.5px, transparent 1.5px)`
+          : `linear-gradient(to right, ${item.gridColor} 1px, transparent 1px), linear-gradient(to bottom, ${item.gridColor} 1px, transparent 1px)`;
+        return `<div class="card-media" data-hub-lightbox="${esc(item.id)}" style="background-color:${esc(item.baseColor)};background-image:${pat};background-size:28px 28px;"><span class="media-badge-tl">Background · ${esc(item.pattern)}</span><span class="media-badge-bl">${esc(item.baseColor)}</span></div>`;
+      }
+
+      function renderHubGrid() {
+        updateHubCounts();
+        const list = (registry[hubState.tab] || []).filter((item) => {
+          if (hubState.category !== "all" && (item.category || "未分类") !== hubState.category) return false;
+          const q = hubState.query.trim().toLowerCase();
+          if (q) {
+            const hay = JSON.stringify(item).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (!list.length) {
+          hubEl.hubGrid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">当前筛选下暂无资产，可点击右上角「+ 导入资产 (JSON)」新增。</div>`;
+          return;
+        }
+
+        hubEl.hubGrid.innerHTML = list.map((item) => {
+          let variantBar = "";
+          if (hubState.tab === "templates" && item.variants) {
+            const curKey = hubState.activeVariants[item.id] || Object.keys(item.variants)[0];
+            variantBar = `<div class="variant-pills">${Object.entries(item.variants).map(([k, v]) =>
+              `<button class="variant-pill ${curKey === k ? "active" : ""}" data-hub-var="${esc(item.id)}::${esc(k)}">${esc(v.label)}</button>`
+            ).join("")}</div>`;
+          }
+          const tags = (item.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("");
+          const deps = (item.dependencies || []).join(", ");
+          return `
+            <article class="card">
+              ${renderHubPreview(item, hubState.tab)}
+              <div class="card-body">
+                <div class="card-head">
+                  <div>
+                    <h3 class="card-title">${esc(item.name)}</h3>
+                    <div class="card-slug">${esc(item.id)} · v${esc(item.version || "1.0.0")}</div>
+                  </div>
+                  <span class="status-pill animated">${esc(item.category || "资产")}</span>
+                </div>
+                ${variantBar}
+                <div class="tags-row">${tags}</div>
+                <p class="card-desc">${esc(item.motionSpec || item.usage || "")}</p>
+                <p class="card-fit"><strong>源码：</strong><code>${esc(item.sourcePath || "-")}</code></p>
+                <p class="card-fit"><strong>依赖：</strong>${esc(deps || "无额外依赖")}</p>
+                <div class="prompt-box">${esc(item.usage || "")}</div>
+                <div class="card-actions">
+                  <button class="btn-card-primary" data-hub-copy="${esc(item.id)}">复制调用配置</button>
+                  <button class="btn-card-secondary" data-hub-lightbox="${esc(item.id)}">大窗预览</button>
+                  <button class="btn-danger" data-hub-del="${esc(item.id)}" style="margin-left:auto;">删除</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      hubEl.modeSwitch.addEventListener("click", (e) => {
+        const btn = e.target.closest(".mode-btn");
+        if (!btn) return;
+        hubState.mode = btn.dataset.mode;
+        hubEl.modeSwitch.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === hubState.mode));
+        hubEl.hubView.style.display = hubState.mode === "hub" ? "block" : "none";
+        hubEl.atlasView.style.display = hubState.mode === "atlas" ? "block" : "none";
+      });
+
+      hubEl.hubTabs.addEventListener("click", (e) => {
+        const btn = e.target.closest(".tab-btn");
+        if (!btn) return;
+        hubState.tab = btn.dataset.hub;
+        hubState.category = "all";
+        hubEl.hubTabs.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.hub === hubState.tab));
+        updateHubCategories();
+        renderHubGrid();
+      });
+
+      hubEl.hubSearch.addEventListener("input", () => {
+        hubState.query = hubEl.hubSearch.value;
+        renderHubGrid();
+      });
+      hubEl.hubCategory.addEventListener("change", () => {
+        hubState.category = hubEl.hubCategory.value;
+        renderHubGrid();
+      });
+
+      hubEl.hubGrid.addEventListener("click", (e) => {
+        const varBtn = e.target.closest("[data-hub-var]");
+        if (varBtn) {
+          const [id, k] = varBtn.dataset.hubVar.split("::");
+          hubState.activeVariants[id] = k;
+          renderHubGrid();
+          return;
+        }
+        const copyBtn = e.target.closest("[data-hub-copy]");
+        if (copyBtn) {
+          const item = (registry[hubState.tab] || []).find((x) => x.id === copyBtn.dataset.hubCopy);
+          if (item) copyText(JSON.stringify(item.callConfig || item, null, 2), `已复制「${item.name}」AI 调用配置 JSON`);
+          return;
+        }
+        const delBtn = e.target.closest("[data-hub-del]");
+        if (delBtn) {
+          const id = delBtn.dataset.hubDel;
+          if (!confirm(`确定从当前库删除资产 ${id} 吗？`)) return;
+          registry[hubState.tab] = (registry[hubState.tab] || []).filter((x) => x.id !== id);
+          saveRegistry(registry);
+          updateHubCategories();
+          renderHubGrid();
+          showToast("已删除资产");
+          return;
+        }
+        const lbBtn = e.target.closest("[data-hub-lightbox]");
+        if (lbBtn) {
+          const item = (registry[hubState.tab] || []).find((x) => x.id === lbBtn.dataset.hubLightbox);
+          if (!item) return;
+          if (hubState.tab === "templates" && item.variants) {
+            const curKey = hubState.activeVariants[item.id] || Object.keys(item.variants)[0];
+            const v = item.variants[curKey];
+            openLightbox(v.preview, `${item.name} · ${v.label}`, `源码：${item.sourcePath} | 兼容风格：${(item.compatibleStyles || []).join(", ")}`, null);
+          } else {
+            copyText(JSON.stringify(item.callConfig || item, null, 2), `已复制「${item.name}」调用配置（该资产为代码 Token）`);
+          }
+        }
+      });
+
+      hubEl.hubImportBtn.addEventListener("click", () => {
+        hubEl.importTarget.value = hubState.tab;
+        hubEl.importModal.classList.add("open");
+      });
+      hubEl.importCloseBtn.addEventListener("click", () => hubEl.importModal.classList.remove("open"));
+      hubEl.importFillSampleBtn.addEventListener("click", () => {
+        hubEl.importJsonInput.value = JSON.stringify({
+          id: "custom-" + Date.now().toString().slice(-4),
+          name: "自定义风格 / 模板示例",
+          version: "1.0.0",
+          category: "自定义",
+          tags: ["白模", "可复用"],
+          sourcePath: "remotion-lib/src/styles/custom.ts",
+          dependencies: ["remotion@^4.0.250"],
+          palette: ["#111318", "#F59E0B", "#FFFFFF"],
+          usage: "导入后即可供 AI 读取调用配置。",
+          callConfig: { assetType: hubEl.importTarget.value, id: "custom-demo" }
+        }, null, 2);
+      });
+      hubEl.importConfirmBtn.addEventListener("click", () => {
+        try {
+          const obj = JSON.parse(hubEl.importJsonInput.value);
+          if (!obj.id || !obj.name) throw new Error("JSON 必须包含 id 和 name 字段");
+          const target = hubEl.importTarget.value;
+          registry[target] = registry[target] || [];
+          registry[target].unshift(obj);
+          saveRegistry(registry);
+          hubEl.importModal.classList.remove("open");
+          hubEl.importJsonInput.value = "";
+          hubState.tab = target;
+          hubEl.hubTabs.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.hub === target));
+          updateHubCategories();
+          renderHubGrid();
+          showToast(`已成功导入「${obj.name}」到 ${target}`);
+        } catch (err) {
+          alert("JSON 解析失败：" + err.message);
+        }
+      });
+
+      hubEl.hubExportBtn.addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(registry, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "motion-asset-registry.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        showToast("已导出四库配置 JSON");
+      });
+
+      hubEl.hubResetBtn.addEventListener("click", () => {
+        if (!confirm("确定恢复为默认四库资产吗？")) return;
+        localStorage.removeItem(HUB_STORAGE_KEY);
+        registry = loadRegistry();
+        updateHubCategories();
+        renderHubGrid();
+        showToast("已恢复默认四库资产");
+      });
+
+      updateHubCategories();
+      renderHubGrid();
     })();
   </script>
 </body>
