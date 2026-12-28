@@ -460,7 +460,7 @@
         <div class="mc-status" id="mc-status">就绪：支持 Instagram / 抖音 / YouTube / B站 / 小红书，点击「载入画面」或直接拖滑块选取片段。</div>
       </div>
     `;
-    document.body.appendChild(panel);
+    (document.documentElement || document.body).appendChild(panel);
     makeDraggable(panel, panel.querySelector("#mc-drag-handle"));
 
     panel.querySelector("#mc-close").onclick = () => (panel.style.display = "none");
@@ -535,8 +535,12 @@
 
   function togglePanel() {
     activeVideo = findBestVideo();
-    if (!panel) createPanel();
-    const show = panel.style.display === "none" || !panel.style.display;
+    if (!panel || !document.contains(panel)) {
+      panel = null;
+      createPanel();
+      panel.style.display = "none";
+    }
+    const show = panel.style.display === "none";
     panel.style.display = show ? "block" : "none";
     if (show && activeVideo) {
       const dur = getDur();
@@ -546,9 +550,12 @@
       setStatus(`已锁定当前视频 (${activeVideo.videoWidth}×${activeVideo.videoHeight})，点「载入画面」可生成胶片缩略图。`);
       if (!rafId) tickLoop();
     } else if (show) {
-      setStatus("当前页面暂未检测到可播放的 <video>，请先点击播放视频后再点插件图标。");
+      setStatus("当前页面暂未检测到可播放的 <video>，请先点击播放视频后再点「载入画面」。");
     }
+    return show ? "shown" : "hidden";
   }
+
+  window.__MC_TOGGLE_PANEL__ = togglePanel;
 
   chrome.runtime.onMessage.addListener((msg) => {
     if (msg && msg.type === "MOTION_CLIPPER_TOGGLE") togglePanel();

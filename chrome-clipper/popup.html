@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <style>
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      width: 280px;
+      width: 320px;
       padding: 14px 16px;
       background: #111318;
       color: #F4F4F5;
@@ -13,30 +14,58 @@
       font-size: 12.5px;
       line-height: 1.5;
     }
-    .title {
-      font-weight: 700;
-      color: #FACC15;
-      font-size: 13.5px;
-      margin-bottom: 6px;
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
     }
-    .msg { color: #D4D4D8; margin: 0 0 10px; }
+    .title { font-weight: 700; color: #FACC15; font-size: 14px; }
+    .ver { font-size: 11px; color: #71717A; font-family: monospace; }
+    .status-box {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #E4E4E7;
+      font-size: 12px;
+      margin-bottom: 10px;
+      word-break: break-all;
+    }
     .btn {
       width: 100%;
-      padding: 7px 10px;
-      border-radius: 7px;
-      border: none;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #3F3F46;
+      background: #23262F;
+      color: #FAFAFA;
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .btn:hover { border-color: #FACC15; }
+    .btn-primary {
       background: #FACC15;
+      border-color: #FACC15;
       color: #111318;
       font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
     }
+    .btn-primary:hover { background: #EAB308; }
+    .row { display: flex; gap: 6px; }
+    .row .btn { flex: 1; font-size: 11.5px; padding: 7px 8px; margin-bottom: 0; }
   </style>
 </head>
 <body>
-  <div class="title">🎞 MotionClipper · 片段截取器</div>
-  <p class="msg" id="msg">正在唤起页面悬浮截取面板...</p>
-  <button class="btn" id="retryBtn" style="display:none;">重新唤起面板</button>
+  <div class="head">
+    <span class="title">🎞 MotionClipper</span>
+    <span class="ver">v1.2.0</span>
+  </div>
+  <div class="status-box" id="status">正在检测当前标签页视频...</div>
+  <button class="btn btn-primary" id="openPanelBtn">打开 / 隐藏网页悬浮截取面板</button>
+  <div class="row">
+    <button class="btn" id="copyFullCliBtn">复制全片下载命令</button>
+    <button class="btn" id="copyPromptBtn">复制 AI 反解指令</button>
+  </div>
   <script src="popup.js"></script>
 </body>
 </html>
