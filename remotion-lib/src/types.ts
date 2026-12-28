@@ -68,3 +68,39 @@ export type DiagonalWhipCardProps = {
   brandTag: string;
   stations: StationItem[];
 };
+
+export interface SaasFeedItem {
+  handle: string;
+  reminderLabel: string;
+  caption: string;
+  tagLabel: string;
+  likes: string;
+  comments: string;
+  accentColor: string;
+}
+
+export type SaasMicroUiProps = {
+  mode: RenderMode;
+  styleId: string;
+  fontId?: string;
+  backgroundId?: string;
+  appName: string;
+  heroBadge: string;
+  doodleLike: string;
+  doodleSave: string;
+  darkHookLine: string;
+  darkLosePrefix: string;
+  sweepWords: string;
+  sweepEndWord: string;
+  whatIfPrefix: string;
+  featureName: string;
+  reminderMonth: string;
+  reminderDay: string;
+  reminderTime: string;
+  doneText: string;
+  notifyPrefix: string;
+  notifyCardBody: string;
+  notifySuffix: string;
+  feedItems: [SaasFeedItem, SaasFeedItem, SaasFeedItem];
+  spotlightDoodle: string;
+};

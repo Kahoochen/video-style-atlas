@@ -51,6 +51,18 @@ export const BACKGROUNDS_LIBRARY: Record<string, BackgroundToken> = {
     pattern: 'axis',
     usage: '仅用于去风格几何白模版，验证构图、镜头坐标与横竖屏安全区。',
   },
+  'bg-saas-light-studio': {
+    id: 'bg-saas-light-studio',
+    name: '极简产品浅灰幕 · SaaS Light Studio',
+    version: '1.0.0',
+    category: '产品演示',
+    tags: ['浅灰白幕', '微弱暗角', 'UI聚焦'],
+    baseColor: '#F2F2F4',
+    gridColor: 'rgba(17, 24, 39, 0.035)',
+    accentGlow: 'rgba(225, 48, 108, 0.06)',
+    pattern: 'paper',
+    usage: '用于软件微交互与产品概念片，提供高对比极简浅底衬托 UI 控件与阴影层次。',
+  },
 };
 
 export const BackgroundLayer: React.FC<{

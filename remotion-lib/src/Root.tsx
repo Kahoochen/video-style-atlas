@@ -1,7 +1,8 @@
 import React from 'react';
 import { Composition } from 'remotion';
 import { DiagonalWhipCard } from './templates/DiagonalWhipCard';
-import { DiagonalWhipCardProps } from './types';
+import { SaasMicroUiShowcase } from './templates/SaasMicroUiShowcase';
+import { DiagonalWhipCardProps, SaasMicroUiProps } from './types';
 
 const SAMPLE_STATIONS = [
   {
@@ -47,6 +48,58 @@ const RESTYLED_KOUBO_STATIONS = [
 ];
 
 const DURATION = 224; // 3 stations * 60 hold + 2 transitions * 22 move = 224 frames (~7.5s @ 30fps)
+const SAAS_DURATION = 1166; // 1:1 exact original duration = 38.87s @ 30fps
+
+const SAAS_DEFAULT_PROPS: Omit<SaasMicroUiProps, 'mode'> = {
+  styleId: 'style-saas-ig-light',
+  appName: 'Instagram',
+  heroBadge: 'SEE\nIT!!',
+  doodleLike: 'Like it!!',
+  doodleSave: 'Save it...',
+  darkHookLine: 'And just like that ...',
+  darkLosePrefix: 'You   lose',
+  sweepWords: 'IN YOUR',
+  sweepEndWord: 'COLLECTION',
+  whatIfPrefix: 'what if',
+  featureName: 'Save Reminders',
+  reminderMonth: 'Apr',
+  reminderDay: '15',
+  reminderTime: '09:00',
+  doneText: 'And done..!',
+  notifyPrefix: "Instagram's gonna",
+  notifyCardBody: 'when you need that post ⏰!!',
+  notifySuffix: 'you',
+  feedItems: [
+    {
+      handle: 'Mosycreate',
+      reminderLabel: 'Tomorrow 1:34 PM',
+      caption: 'All in one place...',
+      tagLabel: 'That reference',
+      likes: '18.9K',
+      comments: '214',
+      accentColor: '#0284C7',
+    },
+    {
+      handle: 'Mosycreate',
+      reminderLabel: 'Next week',
+      caption: "Here's the SaaS project tutorial I promised you!",
+      tagLabel: 'That tutorial',
+      likes: '5.3K',
+      comments: '109',
+      accentColor: '#2563EB',
+    },
+    {
+      handle: 'imher_',
+      reminderLabel: 'Every day ( forever )',
+      caption: '...',
+      tagLabel: 'that photo of her?',
+      likes: '1',
+      comments: '0',
+      accentColor: '#D97706',
+    },
+  ],
+  spotlightDoodle: 'Forever?',
+};
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -129,6 +182,46 @@ export const RemotionRoot: React.FC = () => {
           brandTag: 'EDITORIAL',
           stations: RESTYLED_KOUBO_STATIONS,
         } satisfies DiagonalWhipCardProps}
+      />
+
+      {/* ================================================================= */}
+      {/* 模板 #02：SaaS 产品概念微交互全流程（SaasMicroUiShowcase）         */}
+      {/* ================================================================= */}
+      <Composition
+        id="SaasMicroUi-Styled-Horizontal"
+        component={SaasMicroUiShowcase}
+        durationInFrames={SAAS_DURATION}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={{ mode: 'styled', ...SAAS_DEFAULT_PROPS } satisfies SaasMicroUiProps}
+      />
+      <Composition
+        id="SaasMicroUi-Geo-Horizontal"
+        component={SaasMicroUiShowcase}
+        durationInFrames={SAAS_DURATION}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={{ mode: 'geometric', ...SAAS_DEFAULT_PROPS } satisfies SaasMicroUiProps}
+      />
+      <Composition
+        id="SaasMicroUi-Styled-Vertical"
+        component={SaasMicroUiShowcase}
+        durationInFrames={SAAS_DURATION}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{ mode: 'styled', ...SAAS_DEFAULT_PROPS } satisfies SaasMicroUiProps}
+      />
+      <Composition
+        id="SaasMicroUi-Geo-Vertical"
+        component={SaasMicroUiShowcase}
+        durationInFrames={SAAS_DURATION}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{ mode: 'geometric', ...SAAS_DEFAULT_PROPS } satisfies SaasMicroUiProps}
       />
     </>
   );

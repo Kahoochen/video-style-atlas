@@ -76,6 +76,31 @@ export const STYLES_LIBRARY: Record<string, StyleToken> = {
     },
     usage: '纯黑虚空 + 电光青辉光 + 等宽字体，适合 AI 原理、代码工具与硬核数据对比。',
   },
+  'style-saas-ig-light': {
+    id: 'style-saas-ig-light',
+    name: '浅灰极简微交互 · SaaS Concept Light',
+    version: '1.0.0',
+    category: '产品概念 / UI微交互',
+    tags: ['浅灰白底', '明暗反差', '品牌流光', 'iOS弹窗质感'],
+    defaultFontId: 'font-grotesque-cn',
+    defaultBackgroundId: 'bg-saas-light-studio',
+    colors: {
+      canvas: '#F2F2F4',
+      surface: '#FFFFFF',
+      surfaceBorder: 'rgba(17, 24, 39, 0.10)',
+      textPrimary: '#111827',
+      textSecondary: '#6B7280',
+      accent: '#E1306C',
+      accentSoft: 'rgba(225, 48, 108, 0.12)',
+    },
+    effects: {
+      glowStrength: 18,
+      cardRadius: 22,
+      cardShadow: '0 22px 54px rgba(15, 23, 42, 0.14), 0 4px 14px rgba(15, 23, 42, 0.06)',
+      barrelHint: false,
+    },
+    usage: '高洁净浅灰白底与暗黑 LED 点阵高频明暗反差，配粉橙品牌流光与 iOS 拟真微交互控件，适合软件功能概念片与 SaaS 宣传片。',
+  },
 };
 
 export const GEOMETRIC_WIREFRAME_STYLE: StyleToken = {
