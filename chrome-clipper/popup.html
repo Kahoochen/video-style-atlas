@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body {
+      margin: 0;
+      width: 280px;
+      padding: 14px 16px;
+      background: #111318;
+      color: #F4F4F5;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .title {
+      font-weight: 700;
+      color: #FACC15;
+      font-size: 13.5px;
+      margin-bottom: 6px;
+    }
+    .msg { color: #D4D4D8; margin: 0 0 10px; }
+    .btn {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: none;
+      background: #FACC15;
+      color: #111318;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="title">🎞 MotionClipper · 片段截取器</div>
+  <p class="msg" id="msg">正在唤起页面悬浮截取面板...</p>
+  <button class="btn" id="retryBtn" style="display:none;">重新唤起面板</button>
+  <script src="popup.js"></script>
+</body>
+</html>
